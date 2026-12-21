@@ -262,11 +262,11 @@ footer{text-align:center;color:var(--dim);font-size:13px;margin-top:34px}
   function chips(k){var c=['<span>✓ post link added</span>'];follows(k).forEach(function(h){if(clicked[h.toLowerCase()])c.push('<span>✓ followed @'+h+'</span>')});$('chips').innerHTML=c.join('')}
   function buildFollows(k){
     var fl=follows(k);clicked={};
-    $('fh').textContent=fl.length>1?'Follow both accounts':'Follow @'+fl[0]+' on X';
+    $('fh').textContent=fl.length>1?(fl.length===2?'Follow both accounts':'Follow all '+fl.length+' accounts'):'Follow @'+fl[0]+' on X';
     $('fp').textContent=fl.length>1?'Follow '+fl.map(function(h){return '@'+h}).join(' and ')+' on X, then come back to this tab to unlock.':'New drops land there first. Follow, then come back to this tab.';
     $('follows').innerHTML=fl.map(function(h,i){return '<a class="btn dark" data-h="'+h+'" href="https://x.com/intent/follow?screen_name='+encodeURIComponent(h)+'" target="_blank" rel="noopener">'+(fl.length>1?(i+1)+'. ':'')+'Follow @'+h+' on X ↗</a>'}).join('');
     [].forEach.call($('follows').querySelectorAll('a'),function(a){a.addEventListener('click',function(){var h=a.getAttribute('data-h').toLowerCase();clicked[h]=1;store.set('tj_f_'+h,'1');a.style.opacity='.55';chips(k);setTimeout(arm,3500)})});
-    $('done').disabled=true;$('done').textContent=fl.length>1?'I followed both — unlock':'I followed — unlock';$('m2').textContent='';chips(k);
+    $('done').disabled=true;$('done').textContent=fl.length>1?(fl.length===2?'I followed both — unlock':'I followed all '+fl.length+' — unlock'):'I followed — unlock';$('m2').textContent='';chips(k);
   }
   function arm(){if(!cur)return;var ok=follows(cur).every(function(h){return clicked[h.toLowerCase()]});if(!ok)return;$('done').disabled=false;$('m2').className='msg ok';$('m2').textContent='Welcome back — tap to unlock.'}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')arm()});

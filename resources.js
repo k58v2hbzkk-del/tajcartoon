@@ -42,7 +42,7 @@ window.RESOURCES = {
     short: "the private AI list",
     headline: 'unlock <span class="f">private AI</span> right now.',
     anyPostFrom: ["Tajudeen", "g_o_a_t_onchain"],
-    follows: ["Tajudeen", "g_o_a_t_onchain"],
+    follows: ["Tajudeen", "g_o_a_t_onchain", "xleeking"],
     tag: "Free list · 18+",
     desc: "AI chats you can use without an account, that say they don't keep your chats.",
     items: [
