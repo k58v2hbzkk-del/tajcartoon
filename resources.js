@@ -36,4 +36,22 @@ window.RESOURCES = {
     prompt: "make a 60 second cartoon short using idea #3 from packs/30_SKIT_IDEAS.md",
     credit: "Original kit by @caesarscales (MIT licence)",
   },
+  // Collab drop with @g_o_a_t_onchain — share as ?drop=private-ai
+  "private-ai": {
+    title: "5 private AI chats",
+    short: "the private AI list",
+    headline: 'unlock <span class="f">private AI</span> right now.',
+    anyPostFrom: ["Tajudeen", "g_o_a_t_onchain"],
+    follows: ["Tajudeen", "g_o_a_t_onchain"],
+    tag: "Free list · 18+",
+    desc: "AI chats you can use without an account, that say they don't keep your chats.",
+    items: [
+      { name: "Duck.ai", url: "https://duck.ai", line: "DuckDuckGo's free AI chat — ChatGPT, Claude and open models, no account." },
+      { name: "nokeep.ai", url: "https://nokeep.ai", line: "Private chat, images, voice and video. Free daily tier, no account or card." },
+      { name: "notrack.ai", url: "https://notrack.ai", line: "Free uncensored chat in 46 languages, plus iOS and Android apps. 18+." },
+      { name: "unbottled.ai", url: "https://unbottled.ai", line: "150+ models for chat, images, video and music; free monthly credits." },
+      { name: "uncensored.chat", url: "https://uncensored.chat", line: "Unfiltered chat and AI characters; 2,000 free tokens to start. 18+." },
+    ],
+    note: "Privacy promises are each company's own claims. Some of these are uncensored — 18+ only.",
+  },
 };
