@@ -19,8 +19,8 @@ window.RESOURCES = {
     ],
     prompt: "/dossier make a 35s documentary on how the Hoover Dam was cooled",
   },
-  // Waiting for its post link: replace "cartoon-pending" with the post number to switch it on.
-  "cartoon-pending": {
+  // Waiting for its post link: replace "2134888140653379977" with the post number to switch it on.
+  "2134888140653379977": {
     title: "Cartoon Shorts Kit — Tajudeen edition",
     desc: "Make 60-second cartoon skits with Claude: 2D characters acting in a 3D world, voiceover and captions. Built on @caesarscales' open-source kit, with my setup guide, gold captions, 30 skit ideas and a hook pack.",
     url: "files/cartoon-shorts-kit-tajudeen-edition.zip",
