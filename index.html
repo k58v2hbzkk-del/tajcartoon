@@ -84,6 +84,8 @@ details ol{margin:12px 0 0 18px;color:var(--mute);font-size:14px;line-height:1.9
 details b{color:var(--ink)}
 .p2 h2{font-size:22px;letter-spacing:-.02em}
 .p2 p{color:var(--mute);font-size:15px;margin-top:6px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chips span{font-size:13px;font-weight:600;color:#9be3a6;background:rgba(80,200,110,.1);border:1px solid rgba(80,200,110,.25);border-radius:99px;padding:5px 11px}
 .found{display:flex;gap:12px;align-items:center;background:#0c0b0f;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px}
 .found i{width:42px;height:42px;border-radius:12px;background:rgba(232,184,74,.12);display:grid;place-items:center;flex:0 0 42px;font-style:normal;color:var(--gold2)}
 .found b{display:block;font-size:15px}
@@ -126,13 +128,13 @@ footer{text-align:center;color:var(--dim);font-size:13px;margin-top:34px}
     <a class="chip" href="https://x.com/intent/follow?screen_name=Tajudeen" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow</a>
   </div>
 
-  <h1>Get your <span class="f">free</span> file.</h1>
-  <p class="sub">Paste the link to my post, follow along, and it's yours.</p>
+  <h1 id="h1">Get your <span class="f">free</span> file.</h1>
+  <p class="sub" id="sub">Paste the link to my post, follow along, and it's yours.</p>
 
   <div class="track" id="track">
     <div class="cur" id="t1"><b></b><span>1 · Post link</span></div>
     <div id="t2"><b></b><span>2 · Follow</span></div>
-    <div id="t3"><b></b><span>3 · Your file</span></div>
+    <div id="t3"><b></b><span>3 · Unlocked</span></div>
   </div>
 
   <div class="card">
@@ -143,6 +145,7 @@ footer{text-align:center;color:var(--dim);font-size:13px;margin-top:34px}
           <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/Tajudeen/status/…">
           <button class="ghost" type="button" id="paste">Paste</button>
         </div>
+        <a class="btn dark" id="prof" href="https://x.com/Tajudeen" target="_blank" rel="noopener" style="display:none"></a>
         <button class="btn" type="submit">Continue</button>
         <div class="msg" id="m1" role="status"></div>
       </form>
@@ -158,10 +161,11 @@ footer{text-align:center;color:var(--dim);font-size:13px;margin-top:34px}
 
     <section class="panel p2" id="p2">
       <div class="found"><i>✓</i><div><b id="ftitle"></b><span id="ftag"></span></div></div>
-      <h2>Follow @Tajudeen on X</h2>
-      <p>New files drop there first. Follow, then come back to this tab.</p>
-      <a class="btn dark" id="follow" href="https://x.com/intent/follow?screen_name=Tajudeen" target="_blank" rel="noopener">Follow @Tajudeen ↗</a>
-      <button class="btn" id="done" disabled>I followed — show my file</button>
+      <h2 id="fh">Follow @Tajudeen on X</h2>
+      <p id="fp">New files drop there first. Follow, then come back to this tab.</p>
+      <div class="chips" id="chips"></div>
+      <div id="follows"></div>
+      <button class="btn" id="done" disabled>I followed — unlock</button>
       <div class="msg" id="m2" role="status"></div>
     </section>
 
@@ -190,7 +194,18 @@ footer{text-align:center;color:var(--dim);font-size:13px;margin-top:34px}
   var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   var RE=/(?:^|\/\/)(?:www\.|mobile\.)?(?:x|twitter)\.com\/(\w+)\/status\/(\d+)/i;
   var $=function(id){return document.getElementById(id)};
-  var cur=null;
+  var cur=null, DROP=null;
+  /* find a resource for a post: exact post number, a drop's posts list, or "any post from" an author */
+  function lookup(user,id){
+    if(R[id])return id;
+    for(var k in R){var r=R[k];
+      if(DROP&&k!==DROP)continue;
+      if(r.posts&&r.posts.indexOf(id)>=0)return k;
+      if(r.anyPostFrom&&r.anyPostFrom.map(function(x){return x.toLowerCase()}).indexOf(user)>=0)return k;}
+    return null;
+  }
+  function authors(){var a=['tajudeen','i'];for(var k in R){(R[k].anyPostFrom||[]).forEach(function(x){a.push(x.toLowerCase())})}return a}
+  function follows(k){return (R[k]&&R[k].follows)||['Tajudeen']}
 
   function step(n){
     ['p1','p2','p3'].forEach(function(p,i){$(p).classList.toggle('show',i===n-1)});
@@ -219,23 +234,42 @@ footer{text-align:center;color:var(--dim);font-size:13px;margin-top:34px}
     if(!v){msg.className='msg err';msg.textContent='Paste the link to the post first.';return}
     if(!m){msg.className='msg err';msg.textContent='That doesn\'t look like a link to an X post.';return}
     var user=m[1].toLowerCase(),id=m[2];
-    if(user!=='tajudeen'&&user!=='i'){msg.className='msg err';msg.textContent='That post isn\'t from @Tajudeen. Use the link to my post.';return}
-    if(!R[id]){msg.className='msg err';msg.textContent='There\'s no file for that post yet. Check you copied the right one.';return}
+    if(authors().indexOf(user)<0){msg.className='msg err';msg.textContent='That post isn\'t from the right account. Use a link to '+(DROP&&R[DROP].anyPostFrom?'an @'+R[DROP].anyPostFrom[0]+' post':'my post')+'.';return}
+    var k=lookup(user,id);
+    if(!k){msg.className='msg err';msg.textContent='There\'s nothing unlocked by that post yet. Check you copied the right one.';return}
     msg.className='msg ok';msg.textContent='✓ Found it';
-    if(store.get('tj_followed')==='1'){setTimeout(function(){reveal(id)},350);return}
-    cur=id;$('ftitle').textContent=R[id].title;$('ftag').textContent=R[id].tag||'Free file';
+    var fl=follows(k),all=fl.every(function(h){return store.get('tj_f_'+h.toLowerCase())==='1'});
+    if(all){setTimeout(function(){reveal(k)},350);return}
+    cur=k;$('ftitle').textContent=R[k].title;$('ftag').textContent=R[k].tag||'Free file';
+    buildFollows(k);
     setTimeout(function(){step(2)},350);
   });
 
-  var opened=false;
-  function arm(){if(!opened)return;$('done').disabled=false;$('m2').className='msg ok';$('m2').textContent='Welcome back — tap to see your file.'}
-  $('follow').addEventListener('click',function(){opened=true;setTimeout(arm,3500)});
+  var clicked={};
+  function chips(k){var c=['<span>✓ post link added</span>'];follows(k).forEach(function(h){if(clicked[h.toLowerCase()])c.push('<span>✓ followed @'+h+'</span>')});$('chips').innerHTML=c.join('')}
+  function buildFollows(k){
+    var fl=follows(k);clicked={};
+    $('fh').textContent=fl.length>1?'Follow both accounts':'Follow @'+fl[0]+' on X';
+    $('fp').textContent=fl.length>1?'Follow '+fl.map(function(h){return '@'+h}).join(' and ')+' on X, then come back to this tab to unlock.':'New drops land there first. Follow, then come back to this tab.';
+    $('follows').innerHTML=fl.map(function(h,i){return '<a class="btn dark" data-h="'+h+'" href="https://x.com/intent/follow?screen_name='+encodeURIComponent(h)+'" target="_blank" rel="noopener">'+(fl.length>1?(i+1)+'. ':'')+'Follow @'+h+' on X ↗</a>'}).join('');
+    [].forEach.call($('follows').querySelectorAll('a'),function(a){a.addEventListener('click',function(){var h=a.getAttribute('data-h').toLowerCase();clicked[h]=1;store.set('tj_f_'+h,'1');a.style.opacity='.55';chips(k);setTimeout(arm,3500)})});
+    $('done').disabled=true;$('done').textContent=fl.length>1?'I followed both — unlock':'I followed — unlock';$('m2').textContent='';chips(k);
+  }
+  function arm(){if(!cur)return;var ok=follows(cur).every(function(h){return clicked[h.toLowerCase()]});if(!ok)return;$('done').disabled=false;$('m2').className='msg ok';$('m2').textContent='Welcome back — tap to unlock.'}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')arm()});
   $('done').addEventListener('click',function(){reveal(cur)});
   $('again').addEventListener('click',function(){$('link').value='';$('m1').textContent='';step(1);$('link').focus()});
 
   /* allow ?post=<id> or ?url=<post link> deep links */
   var q=new URLSearchParams(location.search),pre=q.get('post')||q.get('url');
+  /* drop pages: ?drop=<name> (or #<name>) — any post from the drop's accounts unlocks it */
+  var dn=q.get('drop')||location.hash.replace(/^#/,'');
+  if(dn&&R[dn]){DROP=dn;var d=R[dn],a=(d.anyPostFrom||['Tajudeen'])[0],fl=follows(dn);
+    $('h1').innerHTML=d.headline||('unlock <span class="f">'+d.title+'</span>');
+    $('sub').textContent='Paste any @'+a+' post link and follow '+fl.map(function(h){return '@'+h}).join(' & ')+' on X to open '+(d.short||d.title)+'.';
+    $('prof').style.display='block';$('prof').href='https://x.com/'+a;$('prof').textContent='Open @'+a+"'s profile, pick a post ↗";
+    $('link').placeholder='https://x.com/'+a+'/status/…';
+    document.title=(d.short||d.title)+' — @Tajudeen';}
   if(pre){$('link').value=/^\d+$/.test(pre)?'https://x.com/Tajudeen/status/'+pre:pre}
 })();
 </script>
