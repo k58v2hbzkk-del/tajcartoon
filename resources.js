@@ -4,13 +4,6 @@
   a title, a one-line description, and where the file lives (a link, or a file in /files/).
 */
 window.RESOURCES = {
-  "2134635195995205944": {
-    title: "The AI UGC Kit",
-    desc: "Make talking AI creator videos: 9 chapters, 33 prompts, 40 hooks, a worked example and a PDF playbook.",
-    url: "https://taj-ugc-kit.pages.dev/#unlocked",
-    cta: "Open the kit",
-    tag: "Guide · PDF",
-  },
   // Waiting for its post link: replace "dossier-pending" with the post number to switch it on.
   "dossier-pending": {
     title: "Dossier — 3D documentary skill",
